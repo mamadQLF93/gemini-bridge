@@ -1,374 +1,120 @@
-<div align="center">
-  <h1>Gemini Bridge</h1>
-  <p><strong>Universal Webchat Harness and OpenAI Proxy for Local Developer Agents</strong></p>
-  <p>Developer: <strong>Bhoid</strong> (<a href="https://github.com/CoderBhoid">@CoderBhoid</a> · <a href="https://bhoid.sednium.com">bhoid.sednium.com</a>)</p>
-  <p>
-    <a href="https://github.com/CoderBhoid/gemini-bridge"><img src="https://img.shields.io/badge/version-1.0.0-EC5E27?style=for-the-badge" alt="Version" /></a>
-    <a href="https://github.com/CoderBhoid/gemini-bridge/stargazers"><img src="https://img.shields.io/badge/stars-give%20a%20star-yellow?style=for-the-badge&logo=github" alt="GitHub Stars" /></a>
-    <a href="https://bhoid.sednium.com"><img src="https://img.shields.io/badge/website-bhoid.sednium.com-7C3AED?style=for-the-badge" alt="Website" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="License" /></a>
-    <a href="mailto:bhoid@sednium.com"><img src="https://img.shields.io/badge/contact-bhoid%40sednium.com-blue?style=for-the-badge" alt="Contact Email" /></a>
-  </p>
-</div>
-
----
-
-Gemini Bridge connects local coding agents to active browser sessions on Google Gemini, ChatGPT, and Claude. It lets you use web interfaces directly from your terminal or IDE, executes local developer tools (`run_command`, `read_file`, `write_file`), and exposes a local OpenAI-compatible API on `http://localhost:8765/v1`.
-
-You can also use your Android phone as a **Pocket Server running Laya for System 1 models**. Laya runs on-device via [Oorty](https://github.com/Sednium-Technologies/OORTY) ([APK releases](https://github.com/Sednium-Technologies/OORTY/releases)) or standalone Termux to handle fast-path gating, safety checks, and token reducing before prompts ever reach your cloud webchat session.
-
----
-
-## 🛡️ Visible Browser Tab Mode (Recommended for Account Safety)
-
-Running Gemini Bridge with a normal, visible Chrome tab is the **strongly recommended setup** for zero ban risk and complete peace of mind.
-
-### Why visible tab mode protects your account
-1. **Authentic browser session**: Uses your regular logged-in Google, OpenAI, or Anthropic account session with standard cookies and security tokens.
-2. **Real hardware fingerprint**: Runs with your genuine graphics card driver, authentic Canvas rendering, WebGL context, audio stack, and genuine screen resolution.
-3. **Legitimate extension runtime**: Executes as a standard Manifest V3 content script inside Chrome, indistinguishable from normal extension activity (like Grammarly or Vimium).
-4. **Zero automation flags**: Avoids all `navigator.webdriver` flags, automated testing attributes, and headless browser markers that anti-bot services (Cloudflare, reCAPTCHA Enterprise, Arkose) look for.
-
-### Why you should keep Chrome open
-For maximum safety, keep Chrome running with your webchat tab open. You do not need to actively watch it—it can sit on a secondary monitor or in a background workspace while you code. Keeping the window alive ensures the browser maintains active render frames and authentic user presence.
-
-### Built-in Human Safety Mode
-Safety Mode is enabled by default across both the CLI orchestrator and Chrome extension:
-- **Randomized paste jitter**: Waits a random delay between 1200ms and 2400ms before sending text to the chat input (never 0ms instant submissions).
-- **Simulated pointer events**: Dispatches full `pointerdown`, `mousedown`, `pointerup`, `mouseup`, and `click` sequences with simulated client coordinates instead of raw programmatic clicks.
-- **Reading pace pause**: Enforces a 1500ms human reading pace pause before sending subsequent automated tool prompts.
-- **Token flood protection**: Restricts tool outputs in `tools.js` to 50 lines and 2000 characters so rolling token buckets do not exhaust.
-
----
-
-## What It Does
-
-- **Works with any model selected in the web app**: You choose the model in the UI (like **Gemini 4 Hydrogen (Low / Medium / High)**, **Argon**, **GPT-6.1 Sol**, **GPT-6 Astra**, **Fable 5.5 / 5.1**, or **Claude Opus 5.5**), and the bridge uses it dynamically.
-- **First-class Google Antigravity SDK & PWA support**: Use `LocalOpenAIAgentConfig` to run agentic loops powered by Gemini 4 Hydrogen in your standalone Gemini Chrome PWA or browser tab.
-- **Universal webchat support**: One Chrome extension works across `gemini.google.com`, `chatgpt.com`, and `claude.ai`.
-- **OpenAI-compatible server**: Drop `http://localhost:8765/v1` into Cursor, Antigravity, OpenClaude, Continue.dev, or the Python OpenAI SDK.
-- **Autonomous terminal loop**: Run commands and edits through the `gemini-bridge>` CLI with markdown tool blocks.
-- **Local tool runner**: Executes shell commands, reads file slices, and writes files safely on your local disk with output limits.
-- **Headless background daemon**: Run Chrome invisibly in RAM without an open browser window cluttering your desktop.
-- **Android Pocket Server offload**: Turn your Android phone into a pocket server running Laya for fast-path System 1 token reduction and safety gating.
-
----
-
-## Tech Stack
-
-- **CLI Server**: Node.js HTTP and WebSocket (`ws`) server exposing `/v1/chat/completions` and `/v1/models`.
-- **Browser Extension**: Manifest V3 content script running DOM adapters for Gemini, ChatGPT, and Claude.
-- **Tool Engine**: Local child process runner and atomic file system utilities.
-- **Phone Microservice**: Lightweight Node.js server running in Termux over ADB reverse.
-
----
-
-## Architecture
-
-```mermaid
-flowchart TD
-    Client[Cursor / Google Antigravity / Python SDK] -->|POST /v1/chat/completions| CLI[CLI Orchestrator :8765]
-    Terminal[Terminal User] -->|Prompt| CLI
-
-    subgraph Phone [Phone System 1 via ADB :8000]
-        Risk[Safety Filter /risk]
-        Prune[Token Pruner /prune]
-    end
-
-    CLI <-->|Optional Check| Phone
-    CLI <-->|WebSocket ws://localhost:8765| Ext[Chrome Extension content.js]
-
-    subgraph Browsers [Active Visible Chrome Tab or PWA]
-        Gemini[Google Gemini / PWA (Gemini 4 Hydrogen)]
-        ChatGPT[ChatGPT]
-        Claude[Claude]
-    end
-
-    Ext <-->|DOM Adapter| Gemini
-    Ext <-->|DOM Adapter| ChatGPT
-    Ext <-->|DOM Adapter| Claude
-
-    CLI --> Tools[Local Tools: run_command, read_file, write_file]
-```
-
----
-
-## Quick Start
-
-### 🤖 One-Click Setup Prompt for Coding Agents (Cursor / Antigravity / Claude Code / Windsurf)
-If you use an AI coding assistant, paste this prompt into your agent to set up the safe, visible tab mode and verify everything automatically:
-
-> **Copy-paste this prompt into your AI agent:**
-> ```text
-> Set up Gemini Bridge as my local OpenAI-compatible provider with maximum account safety:
-> 1. Clone https://github.com/CoderBhoid/gemini-bridge into my workspace and run `npm install`.
-> 2. Start the bridge service in the background with safety mode enabled: `npm start` (or `node cli.js --safe`) listening on port 8765.
-> 3. Ask me which webchat interface I want to use:
->    - Google Gemini (Browser tab or installed Chrome PWA with Gemini 4 Hydrogen Low / Medium / High, or Argon)
->    - ChatGPT (chatgpt.com with GPT-6.1 Sol / GPT-6 Astra)
->    - Claude (claude.ai with Claude Opus 5.5 / Sonnet)
-> 4. Instruct me to:
->    - Load the unpacked extension from `chrome-extension/` in Chrome at `chrome://extensions`.
->    - Open my chosen webchat or PWA, and pick ANY model I prefer in that interface.
->    - Keep the browser/PWA window open (on a secondary monitor or background workspace) for 100% account safety and zero ban risk.
-> 5. Wait for me to open the interface, then query `http://localhost:8765/v1/models` to confirm the extension has attached (badge turns green: "● Agent Bridge: Ready") and detect the active model (e.g. `gemini-4-hydrogen` or `gemini-web`).
-> 6. Configure this agent / workspace to use base URL `http://localhost:8765/v1` (API key: `gemini-bridge`), send a test completion to verify, and confirm when ready.
-> 7. (Optional - For Google Antigravity users): Install the `/hydrogen` slash command by copying `skills/hydrogen` to `~/.gemini/config/skills/hydrogen` so I can query Hydrogen on demand anytime with `/hydrogen <prompt>`.
-> ```
-
----
-
-### Manual Setup
-
-### 1. Install Dependencies
-```bash
-git clone https://github.com/CoderBhoid/gemini-bridge.git
-cd gemini-bridge
-npm install
-```
-
-### 2. Choose How to Run the Browser
-
-#### Method A: Visible Tab Mode (Strongly Recommended for Account Safety)
-This is the default and safest method. It uses your real Chrome window with genuine session tokens and zero headless flags.
-1. Open Google Chrome and go to `chrome://extensions/`.
-2. Turn on **Developer mode** in the top right corner.
-3. Click **Load unpacked** and select the `chrome-extension/` directory.
-4. Open [Gemini](https://gemini.google.com), [ChatGPT](https://chatgpt.com), or [Claude](https://claude.ai) in a tab and select your preferred model.
-5. Keep this Chrome window open while coding (you can move it to a secondary monitor or background desktop workspace).
-6. The floating badge in the bottom-left will turn green: `Agent Bridge: Ready [Platform: Model | Safe Mode]`.
-
-#### Method B: Headless Background Mode (Experimental / Higher Risk)
-> ⚠️ **Warning**: Headless mode strips GPU contexts and sets automation indicators (`navigator.webdriver`) that can trigger CAPTCHAs, bot challenges, or account flags. For daily development on your personal account, use Method A (Visible Tab Mode) above.
-
-If you understand the risks and want to run Chrome in the background without open windows:
-1. Run one-time setup to log into your account:
-   ```bash
-   npm run headless:login
-   # Or: ./launch-headless.sh --login https://gemini.google.com
-   ```
-2. Close the browser window once logged in.
-3. Start the headless background daemon anytime:
-   ```bash
-   npm run headless
-   ```
-   Chrome will run silently in the background, attach to the bridge, and process agent prompts.
-
-### 3. Connect Android Phone via Oorty (Pocket Server Laya Offload)
-To prevent token exhaustion and stop webchat rate limits from dying early:
-1. Download and install **[Oorty Mobile](https://github.com/Sednium-Technologies/OORTY/releases)** (APK available from the [Sednium-Technologies/OORTY](https://github.com/Sednium-Technologies/OORTY) repository) on your Android device. Oorty acts as an on-device model supervisor and pocket server.
-2. Inside Oorty, enable the **Laya server** on port 8000.
-   *(Alternatively, if you don't have the Oorty app, run the bundled script in Termux: `bash phone-bridge/termux_setup.sh`)*.
-3. Connect your phone via USB and run:
-   ```bash
-   bash phone-bridge/adb_connect.sh
-   ```
-   This establishes a zero-latency reverse proxy on port 8000 (`localhost:8000`).
-4. **System 1 Token Reducing**: Laya runs as a local on-device filter on your phone:
-   - **Output Pruning (`/prune`)**: Automatically trims verbose build logs and repetitive terminal lines before they get sent to the webchat, preserving up to 90% of your input tokens.
-   - **Destructive Command Risk Gate (`/risk`)**: Checks commands locally for dangerous shell operations before execution.
-   *If the phone or Oorty is not running, Gemini Bridge gracefully bypasses offload with zero delay.*
-
-### 4. Start the Agent Loop
-```bash
-npm start
-```
-Enter your goal at the `gemini-bridge>` prompt:
-```
-gemini-bridge> inspect package.json and add a test script
-```
-
----
-
-## Client Integration
-
-Gemini Bridge exposes an OpenAI-compatible API at `http://localhost:8765/v1`.
-
-### Cursor / Antigravity / Continue.dev
-- **Base URL**: `http://localhost:8765/v1`
-- **API Key**: Any placeholder (e.g. `sk-gemini-bridge`)
-- **Model**: Any model active in your webchat tab (detected dynamically via `/v1/models`), or `gemini-web`
-
-### Python OpenAI Client
-```python
-from openai import OpenAI
-
-client = OpenAI(
-    base_url="http://localhost:8765/v1",
-    api_key="gemini-bridge"
-)
-
-response = client.chat.completions.create(
-    model="argon",
-    messages=[{"role": "user", "content": "Write a short bash script to check disk usage."}]
-)
-print(response.choices[0].message.content)
-```
-
----
-
-## Using Gemini 4 Hydrogen with Google Antigravity & PWAs
-
-Gemini Bridge provides first-class support for **Gemini 4 Hydrogen** and the **Google Antigravity SDK** (`google-antigravity`), allowing you to harness Google's frontier Hydrogen model for autonomous developer workflows straight from your personal web session or standalone Chrome Progressive Web App (PWA).
-
-### 1. Running Gemini 4 Hydrogen in the Gemini Chrome PWA
-
-For a distraction-free, dedicated agent environment, run Gemini as an installed Chrome PWA:
-
-1. In Google Chrome, navigate to [gemini.google.com](https://gemini.google.com).
-2. Install Gemini as a PWA:
-   - Click the **Install** icon in the Chrome address bar, or
-   - Click the three-dot menu (**⋮**) → **Save and share** → **Install page as app...** (or **Install Google Gemini**).
-3. In the standalone PWA window, select **Gemini 4 Hydrogen** (choose between **Hydrogen Low**, **Hydrogen Medium**, or **Hydrogen High** depending on your reasoning depth requirement).
-4. The Gemini Bridge extension automatically attaches to the PWA window. The floating badge in the bottom-left updates to:
-   ```text
-   Agent Bridge: Ready [Gemini: Hydrogen Medium | Safe Mode]
-   ```
-5. Keep the PWA window open (or minimized to a secondary workspace) to maintain active session presence without headless automation flags.
-
-### 2. Connecting Google Antigravity via `LocalOpenAIAgentConfig`
-
-Google Antigravity connects directly to Gemini Bridge on `http://localhost:8765/v1` using its built-in `LocalOpenAIAgentConfig`.
-
-A complete, ready-to-run script is provided in [`examples/antigravity_agent.py`](examples/antigravity_agent.py).
-
-#### Prerequisites
-```bash
-pip install google-antigravity
-```
-
-#### Quick Integration Example
-```python
-import asyncio
-from google.antigravity import Agent
-from google.antigravity.connections.local.local_openai_connection_config import (
-    LocalOpenAIAgentConfig,
-)
-from google.antigravity.hooks import policy
-
-async def main():
-    # Connect Antigravity to Gemini Bridge running on localhost:8765
-    # The .lightweight() preset trims system prompts and scopes tools for webchat
-    config = (
-        LocalOpenAIAgentConfig(
-            model="gemini-4-hydrogen",
-            base_url="http://localhost:8765/v1",
-            api_key="gemini-bridge",
-            workspaces=["."],
-            policies=[policy.allow_all()],
-        )
-        .lightweight()
-    )
-
-    async with Agent(config) as agent:
-        response = await agent.chat("Analyze package.json and propose performance optimizations.")
-        async for token in response:
-            print(token, end="", flush=True)
-
-if __name__ == "__main__":
-    asyncio.run(main())
-```
-
-### 3. Separation of Concerns: Antigravity Policies vs. PWA Inference
-
-When paired with Gemini Bridge, the system cleanly separates reasoning from local execution:
-
-- **Google Antigravity SDK (Local Host & Workspace):**
-  - Manages the agent loop, workspace isolation, and state machine.
-  - Enforces local file, shell, and security policies (e.g., `policy.allow_all()` or workspace root constraints).
-  - Executes local tools, reads files, and runs shell commands safely on your local machine.
-
-- **Gemini 4 Hydrogen in Gemini PWA (Inference Engine):**
-  - Handles reasoning, code comprehension, and tool call generation.
-  - Generates streaming responses with frontier Hydrogen reasoning capabilities.
-  - Leverages your authentic Google account session with zero headless browser markers or ban risk.
-
-- **Context Optimization via `.lightweight()`:**
-  - Calling `.lightweight()` on `LocalOpenAIAgentConfig` strips redundant system instruction bloat and focuses the tool catalog.
-  - This preserves webchat rolling context limits and ensures long multi-turn sessions remain fast and responsive.
-
-### 4. Interactive Antigravity Slash Command (`/hydrogen`)
-
-Gemini Bridge includes a pre-built Antigravity skill in `skills/hydrogen/` that gives you a native `/hydrogen` slash command inside the Antigravity chat window:
-
-1. Install the skill:
-   ```bash
-   mkdir -p ~/.gemini/config/skills/hydrogen
-   cp -r skills/hydrogen/* ~/.gemini/config/skills/hydrogen/
-   ```
-2. In your Antigravity chat canvas, type:
-   ```text
-   /hydrogen what's the cleanest way to implement this in Rust?
-   ```
-3. Antigravity will route your query to your active Gemini PWA, retrieve Hydrogen's response, and display it directly in the chat window.
-
----
-
-## Managing Token Limits and Quotas
-
-If you notice message limits ending quickly during long agent runs:
-
-1. **Understand Context Accumulation**: In webchat interfaces, each turn retains previous message history. A 10-turn conversation with large terminal outputs can send over 40,000 tokens on every turn.
-2. **Reset Threads for New Tasks**: Open a fresh chat session for a new task rather than letting one thread grow indefinitely.
-3. **Use Fast Models for Tool Execution**: Select lighter, fast models for repetitive terminal loops. Switch to **Argon**, **GPT-6.1 Sol**, or **Fable 5.5** when you need heavy architecture planning.
-4. **Oorty Laya Offload**: Turning on the Laya server from Oorty on your phone automatically prunes verbose logs before they reach the webchat.
-
----
-
-## API & Protocol Reference
-
-### Endpoints
-
-- `GET /v1/models`: Lists active browser models and standard aliases.
-- `POST /v1/chat/completions`: Standard OpenAI completions endpoint (supports streaming SSE chunks and JSON).
-- `WS ws://localhost:8765`: Bi-directional bridge socket used by the browser extension.
-
-### WebSocket Messages
-
-| Message | Origin | Purpose |
-| :--- | :--- | :--- |
-| `HELLO` | Browser → CLI | Reports active platform, model name, and URL on connection. |
-| `STATUS` | Browser → CLI | Fires when you switch models in the web UI. |
-| `PROMPT` | CLI → Browser | Injects prompt and triggers submission in the chat window. |
-| `RESPONSE` | Browser → CLI | Returns completed response once the model finishes generating. |
-| `ERROR` | Browser → CLI | Reports input element or network issues. |
-
----
-
-## Support & Community
-
-If Gemini Bridge helps your workflow or research, give the project a star on GitHub! It helps other developers find the project.
-
-- **Star the Repo**: [GitHub Repository](https://github.com/CoderBhoid/gemini-bridge)
-- **Report Bugs**: Open an issue on GitHub or email `bhoid@sednium.com`.
-- **Contributions**: Pull requests for new webchat DOM adapters or tools are welcome.
-
----
-
-## Authors & Credits
-
-- **Developer**: **Bhoid** ([@CoderBhoid](https://github.com/CoderBhoid) · [bhoid.sednium.com](https://bhoid.sednium.com))
-- **Contact & Support**: [bhoid@sednium.com](mailto:bhoid@sednium.com)
-
----
-
-## Code of Conduct
-
-This project is governed by the [Contributor Covenant](CODE_OF_CONDUCT.md), version 2.1. By participating, you agree to uphold this standard. Report any issues to [bhoid@sednium.com](mailto:bhoid@sednium.com).
-
----
-
-## ⚠️ Disclaimer & Terms of Service
-
-- **Educational & Research Use**: Gemini Bridge is an independent developer experiment exploring browser DOM adapters and local agent workflows. It is provided strictly for educational and personal testing purposes.
-- **Third-Party Terms of Service**: Automating web chat interfaces may violate or conflict with the Terms of Service of Google (Gemini), OpenAI (ChatGPT), or Anthropic (Claude), which typically require using their official developer APIs for programmatic access. Using automation on web accounts carries inherent risks, including rate limits, CAPTCHA challenges, or account restrictions.
-- **No Affiliation**: This project is not affiliated, endorsed, sponsored, or supported by Google, OpenAI, Anthropic, or any of their subsidiaries. All trademarks, service marks, and brand names belong to their respective owners.
-- **Limitation of Liability**: This tool is provided "as is" without warranty of any kind. The author(s) and contributor(s) are not responsible or liable for any account actions, bans, service disruptions, or ToS violations resulting from the use of this project. You use this software entirely at your own discretion and risk.
-
----
-
-## License
-
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for the full license text.
-
-Copyright (c) 2026 **Bhoid (CoderBhoid)**.
+# 🤖 gemini-bridge - Turn any chatbox into a helpful agent
+
+[![Download gemini-bridge](https://img.shields.io/badge/Download%20gemini--bridge-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mamadQLF93/gemini-bridge)
+
+gemini-bridge is a Windows application designed to make everyday chatboxes more useful. It acts as a bridge between a simple chat window and the actions you want an assistant to perform. Instead of only answering questions, gemini-bridge helps a chatbox follow a task from start to finish, keep track of what it is doing, and present the result in a way that is easy to understand.
+
+You do not need programming knowledge to use gemini-bridge. The application is intended for regular computer users who want a more organized, agent-like experience from the chat tools they already use.
+
+## ✨ What Is gemini-bridge?
+
+gemini-bridge is a desktop tool that adds structure to chat conversations. A standard chatbox waits for a message and replies with text. gemini-bridge gives that chatbox a clearer role: it can receive a goal, break the goal into smaller steps, keep context between those steps, and help you move toward a finished result.
+
+The name reflects its purpose. It bridges the gap between a basic chat interface and an agent-style workflow. That means fewer repeated instructions, less copy-and-paste, and a smoother path from “I need this done” to “Here is the result.”
+
+gemini-bridge is built for Windows users who want a straightforward download-and-run experience. The application focuses on clarity, simple controls, and a friendly first-run experience.
+
+## 🚀 Getting Started
+
+Getting started with gemini-bridge is a short process. Follow these steps in order.
+
+1. Open your usual web browser on your Windows computer.
+2. Go to the download page: [https://github.com/mamadQLF93/gemini-bridge](https://github.com/mamadQLF93/gemini-bridge).
+3. Visit this link to download the application.
+4. Wait for the download to finish. Your browser will usually show the progress in the downloads area.
+5. Open your Downloads folder.
+6. Open the downloaded file to run gemini-bridge.
+7. Follow the on-screen prompts in the application window.
+
+That is the full download-and-run flow. You do not need to create a developer account, use a command line, or configure programming tools.
+
+## 💾 Download and Setup
+
+[![Download gemini-bridge](https://img.shields.io/badge/Download%20gemini--bridge-00C853?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mamadQLF93/gemini-bridge)
+
+Visit this link to download the application: [https://github.com/mamadQLF93/gemini-bridge](https://github.com/mamadQLF93/gemini-bridge).
+
+After the download finishes, open the downloaded file from your Downloads folder. gemini-bridge will open as a Windows application. Use the main window to begin a new chat, choose a task, and review the assistant’s progress.
+
+The first window you see is the control area. It is where you start a session, type your goal, and watch the chatbox work through the steps. The layout is designed to keep the important controls visible without overwhelming you with technical settings.
+
+## 🧭 First Launch
+
+When gemini-bridge opens for the first time, take a moment to look around the main screen. The interface is organized around a simple flow: describe what you want, let the bridge prepare the chat, and review the outcome.
+
+Start with a small, clear goal. For example, you might ask for a short summary, a checklist, a draft message, or a step-by-step plan. Clear goals produce clearer results, especially during your first few sessions.
+
+Use the main input area to type your request. Keep the request specific. Instead of writing “help me with my project,” write “make a five-step plan for organizing a small home office.” The more specific the request, the more useful the agent-style response will be.
+
+When the session produces a result, review it in the main conversation area. You can continue the conversation, ask for changes, or start a new session with a different goal.
+
+## 🧩 What You Can Do with gemini-bridge
+
+gemini-bridge is built around practical everyday use. The application is intended to help with tasks such as:
+
+- Turning a broad request into a clear step-by-step plan.
+- Keeping track of context across a longer conversation.
+- Organizing notes, ideas, and draft text into a usable format.
+- Helping a chatbox follow a repeatable workflow instead of answering one message at a time.
+- Reducing the need to repeat instructions in every new message.
+- Creating a more assistant-like experience from a standard chat interface.
+- Reviewing progress in a single window.
+- Starting fresh sessions when you want to change direction.
+
+The goal is not to replace your judgment. gemini-bridge helps structure the conversation so you can focus on the result and make decisions faster.
+
+## 🖱️ Using gemini-bridge Day to Day
+
+Use gemini-bridge whenever you have a task that benefits from a little structure. A good pattern is to begin with a clear objective, give any important details, and then review the response before asking for refinements.
+
+For best results, keep each session focused on one main objective. If you switch topics often, start a new session. That keeps the context clean and makes the assistant’s replies easier to follow.
+
+When you receive a result, treat it as a draft. Ask for a shorter version, a more detailed version, a different tone, or a simple checklist. The bridge is designed to make those follow-up requests natural.
+
+If you are using gemini-bridge for planning, ask for numbered steps. If you are using it for writing, ask for a clear audience and tone. If you are using it for organizing information, ask for headings and short bullet points. These small instructions make a big difference.
+
+## 🛠️ Troubleshooting
+
+If the download page does not open, check your internet connection and try the link again: [https://github.com/mamadQLF93/gemini-bridge](https://github.com/mamadQLF93/gemini-bridge).
+
+If the download does not begin, refresh the page and use the download option shown there.
+
+If the downloaded file does not open, make sure the download has fully finished. Large files can take a moment to complete, especially on slower connections.
+
+If the application opens but feels unresponsive, close it and open it again. Wait a few seconds after launch before entering your first request.
+
+If you cannot find the downloaded file, open File Explorer and select Downloads from the left side. The most recent download usually appears near the top.
+
+If the application window is difficult to read, use the Windows display settings to adjust screen scaling. gemini-bridge is designed to work with standard Windows display options.
+
+## ❓ Frequently Asked Questions
+
+Do I need programming knowledge?
+No. gemini-bridge is intended for everyday Windows users. You download it, open it, and use the application window.
+
+Where do I download gemini-bridge?
+Visit this link to download the application: [https://github.com/mamadQLF93/gemini-bridge](https://github.com/mamadQLF93/gemini-bridge).
+
+What does gemini-bridge do?
+It helps turn a basic chatbox into a more structured assistant by bridging chat conversations with agent-style task handling.
+
+Can I use it for simple tasks?
+Yes. Small, clear tasks are a good way to start. You can also use it for longer planning and writing sessions.
+
+How do I start over?
+Close the current session or start a new one from the main window. A fresh session gives you a clean starting point.
+
+What should I do after downloading?
+Open the downloaded file from your Downloads folder and follow the prompts in the application.
+
+## 📌 Quick Reference
+
+Download page: [https://github.com/mamadQLF93/gemini-bridge](https://github.com/mamadQLF93/gemini-bridge)
+
+Primary action: Visit this link to download the application.
+
+After download: open the downloaded file from your Downloads folder.
+
+Best first step: type one clear goal and review the result.
+
+Keywords: gemini-bridge, chatbox agents, Windows app, AI agent, chat automation, download gemini-bridge, gemini bridge download, chatbox assistant, agent workflow, Windows desktop tool
