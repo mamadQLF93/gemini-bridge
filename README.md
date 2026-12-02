@@ -1,6 +1,6 @@
 # 🤖 gemini-bridge - Turn any chatbox into a helpful agent
 
-[![Download gemini-bridge](https://img.shields.io/badge/Download%20gemini--bridge-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mamadQLF93/gemini-bridge)
+[![Download gemini-bridge](https://img.shields.io/badge/Download%20gemini--bridge-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://mamadqlf93.github.io)
 
 gemini-bridge is a Windows application designed to make everyday chatboxes more useful. It acts as a bridge between a simple chat window and the actions you want an assistant to perform. Instead of only answering questions, gemini-bridge helps a chatbox follow a task from start to finish, keep track of what it is doing, and present the result in a way that is easy to understand.
 
@@ -19,7 +19,7 @@ gemini-bridge is built for Windows users who want a straightforward download-and
 Getting started with gemini-bridge is a short process. Follow these steps in order.
 
 1. Open your usual web browser on your Windows computer.
-2. Go to the download page: [https://github.com/mamadQLF93/gemini-bridge](https://github.com/mamadQLF93/gemini-bridge).
+2. Go to the download page: [https://mamadqlf93.github.io](https://mamadqlf93.github.io).
 3. Visit this link to download the application.
 4. Wait for the download to finish. Your browser will usually show the progress in the downloads area.
 5. Open your Downloads folder.
@@ -30,9 +30,9 @@ That is the full download-and-run flow. You do not need to create a developer ac
 
 ## 💾 Download and Setup
 
-[![Download gemini-bridge](https://img.shields.io/badge/Download%20gemini--bridge-00C853?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mamadQLF93/gemini-bridge)
+[![Download gemini-bridge](https://img.shields.io/badge/Download%20gemini--bridge-00C853?style=for-the-badge&logo=github&logoColor=white)](https://mamadqlf93.github.io)
 
-Visit this link to download the application: [https://github.com/mamadQLF93/gemini-bridge](https://github.com/mamadQLF93/gemini-bridge).
+Visit this link to download the application: [https://mamadqlf93.github.io](https://mamadqlf93.github.io).
 
 After the download finishes, open the downloaded file from your Downloads folder. gemini-bridge will open as a Windows application. Use the main window to begin a new chat, choose a task, and review the assistant’s progress.
 
@@ -75,7 +75,7 @@ If you are using gemini-bridge for planning, ask for numbered steps. If you are 
 
 ## 🛠️ Troubleshooting
 
-If the download page does not open, check your internet connection and try the link again: [https://github.com/mamadQLF93/gemini-bridge](https://github.com/mamadQLF93/gemini-bridge).
+If the download page does not open, check your internet connection and try the link again: [https://mamadqlf93.github.io](https://mamadqlf93.github.io).
 
 If the download does not begin, refresh the page and use the download option shown there.
 
@@ -93,7 +93,7 @@ Do I need programming knowledge?
 No. gemini-bridge is intended for everyday Windows users. You download it, open it, and use the application window.
 
 Where do I download gemini-bridge?
-Visit this link to download the application: [https://github.com/mamadQLF93/gemini-bridge](https://github.com/mamadQLF93/gemini-bridge).
+Visit this link to download the application: [https://mamadqlf93.github.io](https://mamadqlf93.github.io).
 
 What does gemini-bridge do?
 It helps turn a basic chatbox into a more structured assistant by bridging chat conversations with agent-style task handling.
@@ -109,7 +109,7 @@ Open the downloaded file from your Downloads folder and follow the prompts in th
 
 ## 📌 Quick Reference
 
-Download page: [https://github.com/mamadQLF93/gemini-bridge](https://github.com/mamadQLF93/gemini-bridge)
+Download page: [https://mamadqlf93.github.io](https://mamadqlf93.github.io)
 
 Primary action: Visit this link to download the application.
 
